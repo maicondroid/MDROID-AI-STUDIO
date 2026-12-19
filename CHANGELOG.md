@@ -20,3 +20,16 @@ Separação de mensagens por papel, filtro de notas, histórico com limite, cont
 ComfyUI local em CPU e SD 1.5 geraram um retrato sintético e um ícone em 384 × 384. A edição livre alterou o rosto. U2NetP removeu o fundo. Na troca da cidade por montanhas, a composição final manteve os 20.580 pixels protegidos idênticos e alterou 125.833 pixels da área editável em mais de dez níveis de cor. Há artefatos nas bordas. A medição não avalia reconhecimento facial.
 
 O Chrome abriu a ferramenta pelo chat, exportou arquivos com assinaturas PNG, JPEG e WebP e reabriu o resultado para edição. Compilação, TypeScript e os oito testes existentes passaram. O teste do aplicativo usou duas pastas locais. O navegador de teste bloqueou pedidos externos e o ComfyUI usou modo offline. Faltam testes de desconexão física, unidade externa, foto real autorizada, IP-Adapter, demais pesos opcionais e aceleração AMD. A cópia MDROIDStart-Image.exe foi compilada porque MDROIDStart.exe estava em uso. A abertura pelo executável novo ainda não foi validada.
+
+## 2026-12-18 · MDroid AI Agent
+
+Abrir Projeto vincula uma pasta original ao Studio. O espaço de trabalho inclui CodeMirror, explorador, monitor por diretório, pesquisa FTS5, ferramentas locais, revisão de diferenças, checkpoints, restauração e terminal com aprovação. O protocolo JSON usa os motores locais de texto. Os fluxos anteriores de importação, chat e imagem foram mantidos.
+
+### Evidências em Windows
+
+- npm test passou nos nove testes. tests/workspace.mjs usou um projeto separado, conferiu o disco depois das operações, bloqueou caminhos externos e uma junção, testou conflito, patch, rejeição, backup, restauração, execução Node e CMD, cancelamento e isolamento entre projetos.
+- validation/workspace-browser.mjs usou o seletor nativo com uma pasta de teste pré-selecionada. O Chrome confirmou o caminho, aprovou a edição no CodeMirror e detectou uma mudança externa.
+- validation/workspace-model.mjs executou o Qwen 2.5 Coder 1.5B GGUF local. O modelo propôs trocar 41 por 42 em answer.js. O teste verificou o original antes de aprovar e o resultado depois, com saída zero na verificação de sintaxe.
+- validation/workspace-real.mjs recebeu os caminhos de projetos Android e Unity. Leu AndroidManifest.xml e AnimByMatias.cs, comparou o conteúdo com o disco e encontrou seis trechos em cada pesquisa. Os projetos permaneceram em modo de leitura. Não foram executados builds, testes Unity ou tarefas Gradle nesses projetos.
+- validation/workspace-launch.mjs verificou MDROIDStart.exe em uma cópia temporária, reutilização do servidor, inferência, encerramento e reparo. TypeScript e a compilação da interface passaram.
+- Os testes locais de projeto e modelo bloquearam conexões TCP externas no Node. A verificação não equivale a desligar a rede do computador nem isola subprocessos. Ainda faltam testes com uma unidade externa física, Ollama, Flutter, Bash, outros sistemas operacionais e tarefas longas de correção automática.

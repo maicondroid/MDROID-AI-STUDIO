@@ -14,3 +14,7 @@ public/
 /Engines/Image/
 /Images/
 /Workflows/
+/validation/read-only-*/
+/validation/workspace-session-*/
+/tests/local-*/
+/tests/session-*/

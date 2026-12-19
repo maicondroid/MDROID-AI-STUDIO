@@ -1,3 +1,4 @@
+import {Workspace} from "./workspace"
 import {Studio,intent} from "./studio";
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -75,6 +76,7 @@ const initial = {
 };
 function App() {
  const [studio,setStudio]=useState("")
+ const [work,setWork]=useState<string|null>(null)
   const [s, set] = useState<any>(initial),
     [id, select] = useState(""),
     [page, open] = useState(""),
@@ -96,7 +98,7 @@ function App() {
   async function act(op = "state", data: any = {}) {
     try {
       const state = await api(op, data);
-      set(state);
+      if(state)set(state);
       return state;
     } catch (e) {
       explain(e);
@@ -128,6 +130,7 @@ function App() {
   }
   async function ask(again = false) {
     if (busy || (!again && !text.trim())) return;
+    if(!again&&p&&["Analisar","Editar","Agente"].includes(cfg.mode)&&!attachment){setWork(text);return}
     if(!again && intent(text)){setStudio(intent(text));return}
     if (!cfg.name) {
       open("Modelos");
@@ -181,6 +184,7 @@ function App() {
     <div
       className={"app " + (cfg.light ? "light " : "") + (visible ? "side" : "")}
     >
+      {work!==null&&p&&<Workspace key={p} api={api} s={s} act={act} initial={work} close={()=>{setWork(null);act()}}/>}
       {studio && <Studio api={api} token={token} stats={stats} initial={studio} prompt={text} close={()=>setStudio("")}/>}
       <aside>
         <div className="brand">
@@ -189,6 +193,8 @@ function App() {
             <Menu />
           </button>
         </div>
+        <button disabled={busy} onClick={async()=>{const state=await act("openFolder");if(state?.config.project){fresh();setWork("")}}}>＋ Abrir Projeto</button>
+        {p&&<><button disabled={busy} onClick={()=>setWork("")}>Espaço de trabalho</button><div className="projectpath">{s.projects.find(v=>v.id===p)?.path}</div></>}
         <button onClick={()=>setStudio("Criação")}>◈ MDroid Image Studio</button>
         <button className="primary" disabled={busy} onClick={fresh}>
           <Plus />
@@ -538,6 +544,8 @@ function App() {
                   onChange={(e) => config({ mode: e.target.value })}
                 >
                   <option>Chat</option>
+                  <option>Analisar</option>
+                  <option>Editar</option>
                   <option>Programador</option>
                   <option>Agente</option>
                 </select>

@@ -269,7 +269,7 @@ export function Panel({ page, s, act, config, stats, fresh }: any) {
       explain(e);
     }
   }
-  const agent = cfg.mode === "Agente";
+  const agent = cfg.mode === "Agente" && !p?.location;
   const suggestions = s.chats
     .flatMap((c: any) =>
       c.messages
@@ -385,6 +385,8 @@ export function Panel({ page, s, act, config, stats, fresh }: any) {
               }}
             >
               <option>Chat</option>
+              <option>Analisar</option>
+              <option>Editar</option>
               <option>Programador</option>
               <option>Agente</option>
             </select>
@@ -484,7 +486,7 @@ export function Panel({ page, s, act, config, stats, fresh }: any) {
                 {l.date} · {l.file} {l.command}
               </summary>
               <pre>{l.result}</pre>
-              {agent && l.file && (
+              {agent && l.file && !l.workspace && (
                 <button onClick={() => propose({ undo: l.id })}>
                   Preparar restauração
                 </button>

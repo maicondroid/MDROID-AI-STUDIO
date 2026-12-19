@@ -1,7 +1,10 @@
+import {activate,closeWatch,folder,linkProject,picker,projectInfo,readLocal} from "./workspace.mjs"
+import {agent,dispatch,resetAgent} from "./agent.mjs"
 import {images,stopImages} from "./images.mjs";
 import { defaults, parameters, terms, request } from "./context.mjs";
 import http from "node:http";
 import os from "node:os";
+import path from "node:path";
 import fs from "node:fs";
 import { spawn } from "node:child_process";
 import { pipeline } from "node:stream/promises";
@@ -39,6 +42,7 @@ stage("CONFIG")
 const cfg = s.config,
   token = crypto.randomUUID();
 let external = [];
+if(cfg.project&&projectInfo(cfg.project)?.location)try{activate(cfg.project)}catch(e){console.error("Projeto indisponível",e.message)}
 const available = () => [...models(), ...external];
 if (!models().includes(cfg.name)) cfg.name = models()[0] || "";
 const reports = new Map();
@@ -91,6 +95,7 @@ function view(p = cfg.project) {
     .map((x) => x.file);
   return {
     ...s,
+    projects:s.projects.map(v=>({...v,path:v.location?path.resolve(v.location):path.resolve("Projects",v.id)})),
     commands: Object.keys(commands),
     catalog,
     models: available(),
@@ -121,12 +126,13 @@ async function ask(a, res, p) {
   const docs = last.attachment
     ? find("doc:" + p, last.body, last.attachment)
     : [];
+  if(projectInfo(p)?.location&&cfg.mode!=="Chat")activate(p)
   const keys = terms(last.body);
   const code =
     p && cfg.projectContext && cfg.mode !== "Chat" && keys.length
       ? find(p, keys.join(" ")).filter(
           (x) =>
-            !/(^|\/)(MEMORY|DISPLAY|CHANGELOG|ROADMAP|PROJECTS|TASKS)\.md$/i.test(
+            (!projectInfo(p)?.location||(()=>{try{return readLocal(p,x.file)?.includes(x.body)}catch{return false}})())&& !/(^|\/)(MEMORY|DISPLAY|CHANGELOG|ROADMAP|PROJECTS|TASKS)\.md$/i.test(
               x.file,
             ),
         )
@@ -229,7 +235,7 @@ async function route(op, a, res) {
           throw Error("Projeto inválido");
         if (k === "name" && !available().includes(v))
           throw Error("Modelo ausente");
-        if (k === "mode" && !["Chat", "Agente", "Programador"].includes(v))
+        if (k === "mode" && !["Chat", "Agente", "Analisar", "Editar", "Programador"].includes(v))
           throw Error("Modo inválido");
       }
       const profile = parameters({
@@ -238,6 +244,11 @@ async function route(op, a, res) {
           : cfg),
         ...a,
       });
+      if(("project" in a&&a.project!==p)||("mode" in a&&a.mode!==cfg.mode))resetAgent()
+      if("project" in a&&a.project!==p){
+        if(projectInfo(a.project)?.location){try{activate(a.project)}catch(e){closeWatch();console.warn("Projeto a relocalizar",e.message)}}
+        else closeWatch()
+      }
       Object.assign(cfg, a, profile);
       if (cfg.name) s.profiles[cfg.name] = profile;
       break;
@@ -262,19 +273,52 @@ async function route(op, a, res) {
     case "memory":
       mem(p, a.name, a.value);
       break;
+    case "openFolder": {
+      if(a.relocate&&a.relocate!==p)throw Error("Projeto mudou")
+      const dir=await picker(a.start)
+      if(!dir)return null
+      linkProject(dir,a.relocate);resetAgent()
+      break
+    }
+    case "workspace": {
+      if(!p||a.project!==p)throw Error("Projeto mudou. Reabra o espaço de trabalho.")
+      const controller=active=new AbortController()
+      const stream=a.tool==="agent"||a.tool==="approve"
+      if(stream){
+        res.writeHead(200,{"Content-Type":"application/x-ndjson"})
+        res.flushHeaders()
+        res.on("close",()=>{if(!res.writableEnded)controller.abort()})
+      }
+      const emit=v=>res.write(JSON.stringify(typeof v==="string"?{text:v}:v)+"\n")
+      try{
+        if(a.tool==="agent"){
+          if(!available().includes(cfg.name))throw Error("Selecione o modelo local")
+          await agent(p,a,controller.signal,emit,external.includes(cfg.name))
+        }else{
+          const result=await dispatch(p,a,controller.signal,emit)
+          if(!stream)return result
+          emit({result})
+        }
+      }catch(e){if(!stream)throw e;emit({error:e.message})}
+      finally{active=null;if(stream)res.end()}
+      return
+    }
     case "project":
+      closeWatch();resetAgent()
       project(a);
       break;
     case "scan":
-      scan(p);
+      if(projectInfo(p)?.location)activate(p,true);else scan(p);
       break;
     case "find":
-      return find(p, a.q);
+      return projectInfo(p)?.location?dispatch(p,{tool:"search_code",query:a.q},new AbortController().signal):find(p,a.q);
     case "read":
-      return read(p, a.file);
+      return projectInfo(p)?.location?readLocal(p,a.file):read(p, a.file);
     case "plan":
+      if(projectInfo(p)?.location)throw Error("Revise no Espaço de trabalho")
       return plan(p, a);
     case "apply":
+      if(projectInfo(p)?.location)throw Error("Revise no Espaço de trabalho")
       await apply(p, a.id);
       break;
     case "unload":
@@ -314,7 +358,7 @@ const server = http.createServer(async (req, res) => {
     res.setHeader("Cache-Control", "no-store");
     res.setHeader(
       "Content-Security-Policy",
-      "default-src 'self'; img-src 'self' data: blob:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+      "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
     );
     if ("http://" + req.headers.host !== origin) throw Error("Host inválido");
     if (req.method === "GET") {
@@ -428,7 +472,7 @@ function stopWhenIdle(){
 async function shutdown() {
   stopping=true
   finish()
-  stopImages(); server.close();
+  closeWatch();stopImages(); server.close();
   await unload();
   save();
   db.close();

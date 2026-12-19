@@ -1,4 +1,4 @@
-﻿# MDroid AI Studio · Portable Edition 0.2
+# MDroid AI Studio · Portable Edition 0.2
 
 ## Correção de contexto
 
@@ -63,13 +63,34 @@ CPU é o padrão. **GPU automática** tenta um backend disponível na próxima g
 
 Ollama é opcional e externo ao pacote. Instale modelos locais no próprio Ollama e use Conectar ao Ollama local na sessão. A integração consulta 127.0.0.1 na porta 11434 e filtra entradas remotas conhecidas. Mantenha o Ollama em modo somente local. O armazenamento desse serviço é independente da pasta portátil.
 
-## Projetos e autorização
+## Abrir Projeto · arquivos originais
+
+Feche a sessão anterior e abra **MDROIDStart.exe** na raiz atualizada. Clique em **Abrir Projeto** e escolha a pasta no seletor nativo. No Windows, o seletor também permite criar uma pasta. Confira o caminho na lateral antes de autorizar ações. A lista de projetos mantém os vínculos recentes. O Studio tenta reabrir o último e monitora apenas o ativo. Para uma unidade movida, selecione o vínculo e use **Espaço de trabalho → Relocalizar**. Verifique a identidade da pasta antes de confirmar. O vínculo preserva conversas, notas e histórico.
+
+### Fluxo de trabalho
+
+1. Escolha **Chat** para conversar sem editar ou **Analisar** para investigar arquivos. **Editar** habilita propostas. **Agente** também propõe comandos e testes. O modo anterior **Programador** continua disponível.
+2. Digite a tarefa no chat ou diretamente no espaço de trabalho. Clique em **Enviar tarefa**. Autorize a leitura uma vez ou durante a sessão. A autorização termina quando o projeto ou o modo muda. O seletor de pasta autoriza a indexação e a abertura manual. A autorização de leitura da IA é separada.
+3. Revise o plano e as diferenças. Os botões aceitam ou rejeitam propostas individuais. **Aprovar todas** processa em sequência. Movimentação, exclusão, restauração e comandos pedem confirmação adicional. Uma autorização vale para um único plano por até 15 minutos. Um conflito exige nova revisão. O lote pode ficar parcialmente aplicado se uma etapa falhar.
+4. No editor CodeMirror, use Ctrl + F para pesquisar e **Revisar edição** para preparar a gravação. O explorador oferece busca por nome, consulta lexical por símbolos e conteúdo, imagens, criação de pastas e arquivos e movimentação por novo caminho. O monitor atualiza o índice dos arquivos afetados e informa conflitos em arquivos abertos. Renomeações externas aparecem como remoção e criação.
+5. A área de atividade registra leituras, propostas, comandos e resultados. O agente pode propor testes conforme a tecnologia detectada. Com leitura autorizada na sessão, uma falha em proposta do agente pode gerar até duas reanálises. Toda nova mudança exige outra revisão.
+
+### Proteção e limites
+
+- Os originais ficam na pasta selecionada. O cadastro usa caminho relativo quando possível e registra a identidade da pasta. O Studio guarda PROJECT.md, MEMORY.md, TASKS.md, CHANGELOG.md, ROADMAP.md e DISPLAY.md sob Memory por identificador. PROJECTS.md continua disponível por compatibilidade.
+- A leitura filtra caminhos, links, credenciais conhecidas, pastas pesadas e regras de .gitignore e .mdroidignore. O índice usa FTS5, até 40 mil entradas e cerca de 80 milhões de caracteres na carga inicial. Textos UTF-8 têm limite de 1 MB e imagens de 12 MB. Mudar as exclusões ou reabrir um projeto reconstrói o índice. A pesquisa de símbolos é textual, sem análise semântica de dependências. A árvore é compartilhada com o editor. O modelo recebe trechos selecionados.
+- O protocolo usa JSON com gramática no llama.cpp ou modo JSON no Ollama local. O servidor valida ações e limita cada rodada a oito etapas e dez propostas por resposta. Conteúdo do projeto é dado não confiável. O modelo só pode propor comandos cadastrados. Revise especialmente diffs que substituam arquivos inteiros, pois o contexto pode omitir trechos.
+- O terminal executa processos por comando, sem sessão interativa persistente. PowerShell, CMD e Bash aceitam entrada manual com aprovação. Testes e builds usam ferramentas instaladas no sistema. A execução inicia na raiz do projeto e pode durar até dez minutos. **Não há isolamento do sistema operacional para subprocessos.** Um comando autorizado pode acessar rede, segredos e arquivos externos. Examine scripts, wrappers e dependências antes de confirmar. Não digite credenciais no terminal.
+- Backups individuais precedem a gravação. O histórico permite desfazer e restaurar. Antes de comandos, um checkpoint guarda até 50 MB de texto elegível. Para restaurar um arquivo específico use **Backups e ações**. Não há reversão completa dos efeitos de um processo. Índices, logs e cópias locais ficam sem criptografia.
+- Cenas, prefabs, .asset e .meta são protegidos contra escrita direta. Use o Unity Editor para alterações serializadas. Ainda não há extensão do Editor. Para EditMode e PlayMode, Unity precisa estar no PATH. Os atalhos Gradle usam o wrapper do projeto em modo offline. Flutter exige o SDK e dependências locais. Compilações dependem do ambiente.
+
+## Importação anterior em Meus Projetos
 
 Em **Meus Projetos**, informe um nome e o caminho absoluto de uma pasta externa ao Studio, ou deixe o caminho vazio para criar. O Studio cria uma cópia filtrada em Projects com identificador único. Selecione outro espaço no menu para alternar. O original permanece intacto. A cópia seleciona extensões de texto e ignora links, arquivos ocultos, credenciais reconhecidas, binários, pastas geradas e arquivos acima de 1 MB. Limites de 5.000 arquivos e 50 milhões de caracteres. A cópia pode não incluir todas as dependências de build ou o histórico Git original. Reindexar atualiza a cópia local.
 
 - **Chat** conversa com histórico, notas pessoais e anexo explícito.
 - **Programador** inclui trechos relacionados do projeto quando habilitado. Cite nomes de classes e funções. A busca FTS5 usa palavras, prefixos e classificação lexical. Os manifestos podem ser abertos para examinar dependências.
-- **Agente** permite propor um arquivo completo em JSON, por exemplo `{"file":"src/soma.js","body":"export const soma = (a,b) => a+b"}`. Em Meus Projetos, abra a proposta detectada ou preencha o editor. Selecione um comando opcional. Revise o plano e o diff, depois autorize explicitamente. Cada aprovação vale uma vez durante cinco minutos. Arquivos que mudaram desde a revisão exigem outro plano.
+- **Agente** no painel anterior de projetos importados permite propor um arquivo completo em JSON, por exemplo `{"file":"src/soma.js","body":"export const soma = (a,b) => a+b"}`. Em Meus Projetos, abra a proposta detectada ou preencha o editor. Selecione um comando opcional. Revise o plano e o diff, depois autorize explicitamente. Cada aprovação vale uma vez durante cinco minutos. Arquivos que mudaram desde a revisão exigem outro plano.
 
 O Studio analisa o projeto, guarda backup antes da escrita, grava o arquivo, confere a leitura e verifica sintaxe de JS e JSON quando aplicável. Os testes do projeto exigem seleção explícita. Resultados ficam no histórico, em Logs e no CHANGELOG. Para desfazer uma edição, abra o histórico, prepare a restauração e confirme o novo diff. A restauração recusa sobrescrever alterações posteriores. Para arquivos recém-criados ela remove o arquivo e pode deixar pastas vazias.
 
@@ -117,3 +138,16 @@ Os scripts validation/image-local.mjs, validation/image-browser.mjs e validation
 ComfyUI local em CPU e SD 1.5 geraram um retrato sintético e um ícone em 384 × 384. A edição livre alterou o rosto. U2NetP removeu o fundo. Na troca da cidade por montanhas, a composição final manteve os 20.580 pixels protegidos idênticos e alterou 125.833 pixels da área editável em mais de dez níveis de cor. Há artefatos nas bordas. A medição não avalia reconhecimento facial.
 
 O Chrome abriu a ferramenta pelo chat, exportou arquivos com assinaturas PNG, JPEG e WebP e reabriu o resultado para edição. Compilação, TypeScript e os oito testes existentes passaram. O teste do aplicativo usou duas pastas locais. O navegador de teste bloqueou pedidos externos e o ComfyUI usou modo offline. Faltam testes de desconexão física, unidade externa, foto real autorizada, IP-Adapter, demais pesos opcionais e aceleração AMD. A cópia MDROIDStart-Image.exe foi compilada porque MDROIDStart.exe estava em uso. A abertura pelo executável novo ainda não foi validada.
+
+## 2026-12-18 · MDroid AI Agent
+
+Abrir Projeto vincula uma pasta original ao Studio. O espaço de trabalho inclui CodeMirror, explorador, monitor por diretório, pesquisa FTS5, ferramentas locais, revisão de diferenças, checkpoints, restauração e terminal com aprovação. O protocolo JSON usa os motores locais de texto. Os fluxos anteriores de importação, chat e imagem foram mantidos.
+
+### Evidências em Windows
+
+- npm test passou nos nove testes. tests/workspace.mjs usou um projeto separado, conferiu o disco depois das operações, bloqueou caminhos externos e uma junção, testou conflito, patch, rejeição, backup, restauração, execução Node e CMD, cancelamento e isolamento entre projetos.
+- validation/workspace-browser.mjs usou o seletor nativo com uma pasta de teste pré-selecionada. O Chrome confirmou o caminho, aprovou a edição no CodeMirror e detectou uma mudança externa.
+- validation/workspace-model.mjs executou o Qwen 2.5 Coder 1.5B GGUF local. O modelo propôs trocar 41 por 42 em answer.js. O teste verificou o original antes de aprovar e o resultado depois, com saída zero na verificação de sintaxe.
+- validation/workspace-real.mjs recebeu os caminhos de projetos Android e Unity. Leu AndroidManifest.xml e AnimByMatias.cs, comparou o conteúdo com o disco e encontrou seis trechos em cada pesquisa. Os projetos permaneceram em modo de leitura. Não foram executados builds, testes Unity ou tarefas Gradle nesses projetos.
+- validation/workspace-launch.mjs verificou MDROIDStart.exe em uma cópia temporária, reutilização do servidor, inferência, encerramento e reparo. TypeScript e a compilação da interface passaram.
+- Os testes locais de projeto e modelo bloquearam conexões TCP externas no Node. A verificação não equivale a desligar a rede do computador nem isola subprocessos. Ainda faltam testes com uma unidade externa física, Ollama, Flutter, Bash, outros sistemas operacionais e tarefas longas de correção automática.

@@ -38,7 +38,7 @@ export const save = () =>
   db
     .prepare("INSERT OR REPLACE INTO store VALUES(1,?)")
     .run(JSON.stringify(state));
-export const memory = "MEMORY PROJECTS TASKS CHANGELOG ROADMAP DISPLAY"
+export const memory = "MEMORY PROJECTS TASKS CHANGELOG ROADMAP DISPLAY PROJECT"
   .split(" ")
   .map((n) => n + ".md");
 if (!fs.existsSync("Memory/personal"))
@@ -52,8 +52,8 @@ export function mem(p, name, value) {
   else if (typeof value === "string") fs.writeFileSync(path, value);
   return fs.existsSync(path) ? fs.readFileSync(path, "utf8") : "";
 }
-export function index(p, file, body) {
-  db.prepare("DELETE FROM chunks WHERE p=? AND file=?").run(p, file);
+export function index(p, file, body, fresh = false) {
+  if(!fresh)db.prepare("DELETE FROM chunks WHERE p=? AND file=?").run(p, file);
   const ins = db.prepare("INSERT INTO chunks VALUES(?,?,?)");
   for (let i = 0; i < body.length; i += 1100)
     ins.run(p, file, body.slice(i, i + 1250));

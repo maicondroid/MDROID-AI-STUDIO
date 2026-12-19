@@ -1,0 +1,168 @@
+.workbench {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: var(--bg);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  font-size: 13px;
+}
+.wbbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.wbbar > span,
+.wbbar > b {
+  flex: 1;
+  min-width: 90px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wbbar > span,
+.workbench small {
+  color: var(--low);
+}
+.wbgrid {
+  display: grid;
+  grid-template-columns: minmax(185px, 19%) minmax(280px, 1fr) minmax(
+      320px,
+      31%
+    );
+  flex: 1;
+  min-height: 0;
+  gap: 8px;
+}
+.wbgrid > div {
+  min-width: 0;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  padding: 10px;
+}
+.workbench button {
+  font-size: 12px;
+  min-height: 28px;
+  padding: 5px 8px;
+}
+.workbench :is(input:not([type="checkbox"]), select, textarea) {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: inherit;
+  padding: 8px;
+  border-radius: 7px;
+  max-width: 100%;
+}
+.explore > button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.explore > button small {
+  display: block;
+  white-space: normal;
+}
+.explore input {
+  width: 100%;
+  margin-block: 8px;
+}
+.workbench .chosen,
+.workbench .added {
+  background: var(--tint);
+  color: var(--accent);
+}
+.wbwarn,
+.workbench .removed {
+  background: #52232e;
+  color: #ffced1;
+}
+.wbwarn {
+  padding: 7px;
+}
+.wbcenter,
+.wbagent {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.codehost,
+.wbempty,
+.wbfeed {
+  flex: 1;
+  min-height: 140px;
+  overflow: auto;
+  border-radius: 8px;
+}
+.codehost .cm-editor {
+  height: 100%;
+  font:
+    13px/1.55 Consolas,
+    monospace;
+}
+.wbempty {
+  display: grid;
+  place-content: center;
+  text-align: center;
+}
+.wbcenter > img {
+  object-fit: contain;
+  max-height: 64vh;
+}
+.wbfeed {
+  background: var(--bg);
+  padding: 8px;
+}
+.wbreview {
+  max-height: 48vh;
+  overflow: auto;
+  flex-shrink: 0;
+}
+.wbreview > div {
+  border-top: 1px solid var(--line);
+  padding-block: 10px;
+  overflow-wrap: anywhere;
+}
+.workbench pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 4px 0;
+  padding: 6px;
+  font:
+    12px/1.55 Consolas,
+    monospace;
+  user-select: text;
+}
+.workbench summary {
+  cursor: pointer;
+}
+.projectpath {
+  overflow-wrap: anywhere;
+  padding: 4px 10px;
+  font-size: 11px;
+  color: var(--low);
+}
+@media (max-width: 880px) {
+  .wbgrid {
+    grid-template-columns: 1fr;
+    overflow: auto;
+    display: block;
+  }
+  .wbgrid > div {
+    max-height: 80vh;
+  }
+  .codehost {
+    min-height: 330px;
+  }
+  .wbfeed {
+    min-height: 180px;
+  }
+}

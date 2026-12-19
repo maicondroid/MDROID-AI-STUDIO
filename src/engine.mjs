@@ -46,6 +46,7 @@ async function generateWithOllama(o, prompt, signal, write, trace) {
     "chat",
     {
       model: name,
+      ...(o.structured?{format:"json"}:{}),
       messages,
       stream: true,
       options: {
@@ -189,6 +190,7 @@ export async function generate(o, prompt, signal, write, trace = () => {}) {
     };
     session.setChatHistory(nativeHistory(messages.slice(0, -1)));
     const result = await session.promptWithMeta(messages.at(-1).content, {
+      ...(o.structured?{grammar:await llama.getGrammarFor("json")}:{}),
       signal,
       maxTokens,
       temperature: params.temp,
