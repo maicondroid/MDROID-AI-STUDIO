@@ -1,4 +1,5 @@
-﻿import React, { useEffect, useRef, useState } from "react";
+import {Studio,intent} from "./studio";
+import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { marked } from "marked";
 import DOMPurify from "dompurify";
@@ -73,6 +74,7 @@ const initial = {
   logs: [],
 };
 function App() {
+ const [studio,setStudio]=useState("")
   const [s, set] = useState<any>(initial),
     [id, select] = useState(""),
     [page, open] = useState(""),
@@ -126,6 +128,7 @@ function App() {
   }
   async function ask(again = false) {
     if (busy || (!again && !text.trim())) return;
+    if(!again && intent(text)){setStudio(intent(text));return}
     if (!cfg.name) {
       open("Modelos");
       return;
@@ -178,6 +181,7 @@ function App() {
     <div
       className={"app " + (cfg.light ? "light " : "") + (visible ? "side" : "")}
     >
+      {studio && <Studio api={api} token={token} stats={stats} initial={studio} prompt={text} close={()=>setStudio("")}/>}
       <aside>
         <div className="brand">
           <b className="logo">M</b> MDroid <small>AI STUDIO</small>
@@ -185,6 +189,7 @@ function App() {
             <Menu />
           </button>
         </div>
+        <button onClick={()=>setStudio("Criação")}>◈ MDroid Image Studio</button>
         <button className="primary" disabled={busy} onClick={fresh}>
           <Plus />
           Nova conversa
@@ -501,6 +506,7 @@ function App() {
                 }}
               />
               <div className="row">
+                <button title="Criar ou editar imagem" onClick={()=>setStudio(intent(text)||"Criação")}>◈ Imagem</button>
                 <label title="Anexar documento">
                   <Paperclip />
                   <input

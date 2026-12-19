@@ -1,0 +1,94 @@
+.studio {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: var(--bg);
+  padding: 18px;
+  overflow: auto;
+}
+.studio .bar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.studio strong {
+  font-size: 19px;
+  margin-right: auto;
+}
+.studio .workspace {
+  display: grid;
+  grid-template-columns: minmax(300px, 370px) 1fr;
+  gap: 24px;
+  max-width: 1420px;
+  margin: 20px auto;
+}
+.studio fieldset,
+.studio details,
+.studio .preview {
+  min-width: 0;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.studio fieldset,
+.studio details[open] {
+  display: grid;
+  gap: 12px;
+}
+.studio label {
+  display: block;
+  color: var(--low);
+  font-size: 13px;
+}
+.studio :is(select, input:not([type="checkbox"]), textarea, progress) {
+  display: block;
+  width: 100%;
+  padding: 9px;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.studio .preview {
+  align-self: start;
+  display: grid;
+  gap: 16px;
+  overflow-wrap: anywhere;
+}
+.studio .preview > img {
+  max-width: 100%;
+  max-height: 60vh;
+  margin: auto;
+  border-radius: 10px;
+}
+.studio .paint {
+  position: relative;
+}
+.studio .paint img {
+  display: block;
+  width: 100%;
+}
+.studio canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.65;
+  touch-action: none;
+  cursor: crosshair;
+}
+.studio summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+.studio [role="alert"] {
+  color: #ec8575;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  .studio .workspace {
+    grid-template-columns: 100%;
+  }
+}

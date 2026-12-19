@@ -1,3 +1,4 @@
+import {images,stopImages} from "./images.mjs";
 import { defaults, parameters, terms, request } from "./context.mjs";
 import http from "node:http";
 import os from "node:os";
@@ -313,7 +314,7 @@ const server = http.createServer(async (req, res) => {
     res.setHeader("Cache-Control", "no-store");
     res.setHeader(
       "Content-Security-Policy",
-      "default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+      "default-src 'self'; img-src 'self' data: blob:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
     );
     if ("http://" + req.headers.host !== origin) throw Error("Host inválido");
     if (req.method === "GET") {
@@ -364,6 +365,22 @@ const server = http.createServer(async (req, res) => {
       active?.abort();
       return res.end("true");
     }
+    if(op.startsWith("image/")){
+      const action=op.slice(6)
+      let args=Object.fromEntries(url.searchParams)
+      if(action!=="import"){
+        let raw=""
+        req.setEncoding("utf8")
+        for await(const chunk of req){raw+=chunk;if(raw.length>50000000)throw Error("Imagem grande demais")}
+        args=JSON.parse(raw||"{}")
+      }
+      if(action==="generate"){
+        if(locked)throw Error("Processamento em andamento")
+        locked=own=true
+        if(args.economy)await unload()
+      }
+      return res.end(JSON.stringify(await images(action,args,req)))
+    }
     if (locked) throw Error("Processamento em andamento");
     locked = own = true;
     if (op === "upload") {
@@ -399,6 +416,7 @@ let stopping=false
 function stopWhenIdle(){
  if(stopping)return
  stopping=true
+ stopImages()
  const wait=()=>{
  active?.abort()
  if(download)pause()
@@ -410,7 +428,7 @@ function stopWhenIdle(){
 async function shutdown() {
   stopping=true
   finish()
-  server.close();
+  stopImages(); server.close();
   await unload();
   save();
   db.close();

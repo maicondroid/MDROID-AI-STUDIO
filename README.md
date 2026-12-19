@@ -93,3 +93,27 @@ Para desenvolvimento, na raiz dos fontes com Node 24, use `npm ci`, `npm run bui
 - Pendem testes com rede fisicamente desligada, reinicialização completa do Windows, macOS, Linux, GPU acelerada, Ollama, PDF, retomada do catálogo e outros GGUF. Também faltam instaladores assinados, monitor de utilização percentual da GPU, análise semântica de dependências, chat multimodal, isolamento de comandos e automação de múltiplas etapas com revisão. Voz, plugins, MCP e provedores online ficam para versões futuras.
 
 
+
+## MDroid Image Studio · Windows x64
+
+Feche a sessão antiga e abra MDROIDStart.exe. Escolha **MDroid Image Studio** na lateral ou **Imagem** no chat. Pedidos como “Crie um ícone para meu aplicativo” abrem o formulário. Revise o texto e clique em **Gerar imagem**. Se o roteamento errar, escolha a ferramenta manualmente. SD 1.5 costuma interpretar melhor prompts em inglês.
+
+Esta instalação já recebeu ComfyUI, Python 3.12, PyTorch CPU, SD 1.5 e U2NetP. Para preparar uma cópia sem esses componentes, instale Git e uv e execute MDROIDImageSetup.bat com internet. O instalador reúne os comandos da preparação local e ainda requer validação em instalação limpa. O pacote de distribuição não leva os pesos, fotos ou motor. A [ficha do SD 1.5](https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5) indica CreativeML Open RAIL-M. Verifique os termos de cada modelo e extensão antes de redistribuir.
+
+- Comece com CPU e 384 × 384. Dez etapas levaram cerca de 70 segundos para gerar uma imagem após iniciar o motor. Aumente as etapas para buscar mais detalhe. O modo econômico libera o GGUF antes da geração e encerra o motor ao concluir. Fora dele, o prazo de inatividade é de dois minutos. Cancelar encerra o processo local.
+- Para editar, envie PNG, WebP ou JPEG. A entrada é ajustada a múltiplos de oito com até 2048 pixels por lado. Em **Máscara**, pinte o que pode mudar. Para manter o rosto original, deixe-o fora da pintura. **Expandir** acrescenta margens. **Remover fundo** usa U2NetP e preserva transparência em PNG e WebP. JPEG usa fundo branco.
+- Modelos GGUF continuam em Models. Gerencie pesos .safetensors em Image, LoRA, ControlNet, Upscale, Vision e Adapter pelo painel de imagens. O download exige link público direto do Hugging Face. A estimativa de RAM por tamanho é indicativa. Uma licença desconhecida exige conferência na origem.
+- SDXL e FLUX exigem checkpoints completos com encoders e VAE compatíveis. Para FLUX, marque a opção correspondente. ControlNet recebe o mapa preparado. IP-Adapter exige ComfyUI_IPAdapter_plus, pesos e CLIP Vision correspondentes ao preset. Ampliação exige um modelo compatível. Esses componentes opcionais não foram instalados ou validados nesta entrega.
+- A instalação CPU não inclui aceleração AMD. O [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp) oferece Vulkan como alternativa para futura integração. A versão preparada do ComfyUI não expõe --directml. Não desmarque CPU sem configurar antes um runtime GPU compatível.
+
+O servidor inicia o motor na interface local 127.0.0.1, porta 18288, somente quando solicitado. Consulte Logs/image.log. Para transportar, feche o aplicativo e copie a pasta completa, incluindo Engines/Image, Models, Images, Config e Workflows. Use um sistema de arquivos que aceite o checkpoint de 4.265.146.304 bytes. Os caminhos de modelos são reconstruídos na inicialização. As referências e os prompts ficam no disco local, inclusive em arquivos de fluxo e nas saídas do ComfyUI.
+
+### Validação
+
+Os scripts validation/image-local.mjs, validation/image-browser.mjs e validation/image-mask.mjs executam nessa ordem com Node, Chrome e o motor preparado. Os testes de geração escrevem imagens, histórico e configuração na pasta corrente. Use uma cópia para não alterar preferências pessoais.
+
+## 2026-12-18 · Resultados do MDroid Image Studio
+
+ComfyUI local em CPU e SD 1.5 geraram um retrato sintético e um ícone em 384 × 384. A edição livre alterou o rosto. U2NetP removeu o fundo. Na troca da cidade por montanhas, a composição final manteve os 20.580 pixels protegidos idênticos e alterou 125.833 pixels da área editável em mais de dez níveis de cor. Há artefatos nas bordas. A medição não avalia reconhecimento facial.
+
+O Chrome abriu a ferramenta pelo chat, exportou arquivos com assinaturas PNG, JPEG e WebP e reabriu o resultado para edição. Compilação, TypeScript e os oito testes existentes passaram. O teste do aplicativo usou duas pastas locais. O navegador de teste bloqueou pedidos externos e o ComfyUI usou modo offline. Faltam testes de desconexão física, unidade externa, foto real autorizada, IP-Adapter, demais pesos opcionais e aceleração AMD. A cópia MDROIDStart-Image.exe foi compilada porque MDROIDStart.exe estava em uso. A abertura pelo executável novo ainda não foi validada.

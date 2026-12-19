@@ -1,4 +1,5 @@
-﻿$ErrorActionPreference='Stop'
+param([string]$OutputExe="MDROIDStart.exe")
+$ErrorActionPreference='Stop'
 Set-Location (Split-Path $PSScriptRoot)
 Add-Type -AssemblyName System.Drawing
 Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -27,7 +28,7 @@ $ico.Write($stream.ToArray())
 $ico.Close()
 $bitmap.Dispose()
 $stream.Dispose()
-& "$env:WINDIR/Microsoft.NET/Framework64/v4.0.30319/csc.exe" /nologo /target:winexe /platform:x64 /optimize+ /codepage:65001 /win32icon:launcher\MDroid.ico /out:MDROIDStart.exe /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll launcher\MDROIDStart.cs
+& "$env:WINDIR/Microsoft.NET/Framework64/v4.0.30319/csc.exe" /nologo /target:winexe /platform:x64 /optimize+ /codepage:65001 /win32icon:launcher\MDroid.ico /out:$OutputExe /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll launcher\MDROIDStart.cs
 if($LASTEXITCODE){throw 'Erro no compilador'}
 if(!(Test-Path Windows/node.exe)){Copy-Item (Get-Command node.exe).Source Windows/node.exe}
 $bundle=Join-Path (Get-Location) 'Windows/Recovery.zip'

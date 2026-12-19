@@ -57,7 +57,7 @@ class Launcher {
  static object sync=new object();
  static int result=0;
  static string warning="";
- static string[] files={"Windows/node.exe","src/server.mjs","src/desktop.mjs","src/engine.mjs","src/projects.mjs","src/download.mjs","src/storage.mjs","src/context.mjs","public/main.js","public/main.css","package.json","node_modules/node-llama-cpp/package.json","node_modules/diff/package.json","node_modules/@node-llama-cpp/win-x64/package.json"};
+ static string[] files={"Windows/node.exe","src/server.mjs","src/images.mjs","src/workflow.mjs","src/desktop.mjs","src/engine.mjs","src/projects.mjs","src/download.mjs","src/storage.mjs","src/context.mjs","public/main.js","public/main.css","package.json","node_modules/node-llama-cpp/package.json","node_modules/diff/package.json","node_modules/@node-llama-cpp/win-x64/package.json"};
  static string Key(){
   using(var sha=SHA256.Create())return BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(root.ToLowerInvariant()))).Replace("-","").ToLowerInvariant().Substring(0,32);
  }

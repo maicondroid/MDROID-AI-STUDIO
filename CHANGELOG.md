@@ -14,3 +14,9 @@ Teste de transferência concluído de NVMe para dispositivo USB exFAT. Uma cópi
 ## 0.2 · Contexto de IA
 
 Separação de mensagens por papel, filtro de notas, histórico com limite, controles de contexto e perfis de geração. Foram adicionados o modelo Qwen Coder 1.5B e testes dos templates de conversa.
+
+## 2026-12-18 · Resultados do MDroid Image Studio
+
+ComfyUI local em CPU e SD 1.5 geraram um retrato sintético e um ícone em 384 × 384. A edição livre alterou o rosto. U2NetP removeu o fundo. Na troca da cidade por montanhas, a composição final manteve os 20.580 pixels protegidos idênticos e alterou 125.833 pixels da área editável em mais de dez níveis de cor. Há artefatos nas bordas. A medição não avalia reconhecimento facial.
+
+O Chrome abriu a ferramenta pelo chat, exportou arquivos com assinaturas PNG, JPEG e WebP e reabriu o resultado para edição. Compilação, TypeScript e os oito testes existentes passaram. O teste do aplicativo usou duas pastas locais. O navegador de teste bloqueou pedidos externos e o ComfyUI usou modo offline. Faltam testes de desconexão física, unidade externa, foto real autorizada, IP-Adapter, demais pesos opcionais e aceleração AMD. A cópia MDROIDStart-Image.exe foi compilada porque MDROIDStart.exe estava em uso. A abertura pelo executável novo ainda não foi validada.

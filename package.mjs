@@ -9,6 +9,7 @@ function copy(from, to = from, filter = () => true) {
 for (const file of [
   "MDROIDStart.exe",
   "MDROIDStart.bat",
+  "MDROIDImageSetup.bat",
   "MDROIDStop.bat",
   "MDROIDRepair.bat",
   "CHANGELOG.md",
